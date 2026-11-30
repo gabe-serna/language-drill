@@ -10,3 +10,10 @@
 - [x] **Single-owner cloud pilot.** Bind production D1, record a recovery bookmark, import approved Anki data, and serve authenticated vocabulary reads to Pi.
 - [ ] **Shared cloud access.** Add per-user authentication and authorize each operation against its study source before serving multiple users.
 - [ ] **5. Persistent learning intelligence (post-MVP).** Study history, vocabulary and grammar proficiency, response times, adaptive difficulty, and targeted drilling.
+
+## App Migration
+
+### Web Application Migration
+
+- [x] ~~Initialize the React frontend and implement the responsive dashboard with placeholder data.~~
+- [ ] Implement application functionality, integrate the existing study engine, connect the frontend to the Cloudflare backend and database, and add per-user authentication.

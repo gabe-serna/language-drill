@@ -98,3 +98,7 @@ Run `/reload` and start a drill. Check that the question and retry screens stay 
 2. In `/study drilling --q 3`, show and hide a hint. Check particles and endings, the attempt count, and IME editing. Submit an alternative to the hinted structure. On reveal check the English beneath the reference and toggle E.
 3. With VOICEVOX running, alternate P and L rapidly, then continue during replay. Check normal and slow speed, single playback, and silent navigation with the engine stopped.
 4. On an expanded exercise, inspect the reading and gloss after reveal. Use N or S to dismiss it. Choose Y only for a word you want saved. Check the summary and restart to verify persistence. Give up on another question and exit early to check partial-session totals.
+
+## Web dashboard
+
+From the repository root, install dependencies with `npm.cmd ci` and start Vite with `npm.cmd run dev`. Open the local URL printed by Vite (usually `http://localhost:5173`). Edits to the React components and styles under `web/src` appear with hot reloading. The dashboard uses static sample content and runs independently of Pi and Cloudflare. Use `npm.cmd run build` to type-check and build the frontend into `web/dist`.

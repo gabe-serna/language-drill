@@ -26,3 +26,4 @@ Thumbs.db
 # Project Files
 BACKLOG.md
 .dev.vars
+/assets/fonts/private/

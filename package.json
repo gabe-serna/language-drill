@@ -1,13 +1,23 @@
 {
   "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
     "wrangler": "^4.169.1"
   },
   "dependencies": {
+    "lucide-react": "^1.84.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "yauzl": "^3.4.0"
   },
   "scripts": {
     "d1:migrate": "wrangler d1 migrations apply language-drill --local",
     "d1:dev": "wrangler dev --local",
-    "d1:import": "node scripts/import-anki.ts"
+    "d1:import": "node scripts/import-anki.ts",
+    "dev": "vite web",
+    "build": "tsc -p web && vite build web"
   }
 }
