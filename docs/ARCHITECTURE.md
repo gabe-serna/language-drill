@@ -34,6 +34,8 @@ The operator-run TypeScript importer reads exported packages into an isolated re
 
 Numbered Wrangler migrations define study sources, imports, and scoped snapshot records. The importer stages and verifies batches against the parsed export, then promotes a version with a revision check. The active and previous successful imports are retained and support an atomic rollback. Failed staging is removed on exit and abandoned staging can be reclaimed by a subsequent import. The development binding uses a local UUID and a worktree-local database.
 
+The Wrangler production environment binds the remote `language-drill` database. Its single-owner HTTPS vocabulary endpoint requires a 256-bit bearer token held as a Worker secret. The Windows Pi launcher decrypts the local credential with Windows DPAPI and passes it to the Pi process. Production import and rollback use the authenticated Cloudflare D1 management API separately. Both import targets use the same staging and promotion routine. The production HTTP Worker exposes only the vocabulary read operation.
+
 ## Workflow
 
 1. Import eligible Anki entries and foundational entries into an in-memory known vocabulary pool. Build an index of known expressions and choose a compact prompt sample using mature Anki entries and foundational vocabulary.

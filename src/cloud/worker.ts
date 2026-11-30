@@ -1,4 +1,5 @@
-﻿import { localStudy, type D1, type Scope } from "./database.ts";
+﻿import { timingSafeEqual } from "node:crypto";
+import { localStudy, type D1, type Scope } from "./database.ts";
 import { eligibleAnkiCard, mapAnkiVocabulary, ratedReviewTime } from "../core/anki-vocabulary.ts";
 
 export async function readDrillVocabulary(db: D1, scope: Scope, reviewHistory: boolean, includeLearning: boolean) {
@@ -39,17 +40,32 @@ export async function readDrillVocabulary(db: D1, scope: Scope, reviewHistory: b
   return { entries, count: entries.length };
 }
 
+function authorized(request: Request, secret: string | undefined) {
+  const token = request.headers.get("Authorization")?.match(/^Bearer ([A-Za-z0-9_-]{43})$/i)?.[1];
+  if (!secret || !/^[A-Za-z0-9_-]{43}$/.test(secret) || !token) return false;
+  const encoder = new TextEncoder();
+  return timingSafeEqual(encoder.encode(secret), encoder.encode(token));
+}
+
 export default {
-  async fetch(request: Request, env: { DB: D1 }) {
+  async fetch(request: Request, env: { DB: D1; VOCABULARY_ACCESS?: string; PI_D1_TOKEN?: string }) {
     const url = new URL(request.url);
-    if (url.hostname !== "127.0.0.1" || request.headers.has("Origin")) return new Response(null, { status: 403 });
+    const headers = { "Cache-Control": "no-store" };
+    if (request.headers.has("Origin")) return new Response(null, { status: 403, headers });
     if (url.pathname !== "/vocabulary" || request.method !== "GET") return new Response(null, { status: 404 });
+    if (env.VOCABULARY_ACCESS === "private") {
+      if (url.protocol !== "https:" || !authorized(request, env.PI_D1_TOKEN)) {
+        return new Response(null, { status: 401, headers: { ...headers, "WWW-Authenticate": "Bearer" } });
+      }
+    } else if (env.VOCABULARY_ACCESS !== "loopback" || url.hostname !== "127.0.0.1") {
+      return new Response(null, { status: 403, headers });
+    }
     try {
       const data = await readDrillVocabulary(env.DB, localStudy, url.searchParams.get("history") === "1",
         url.searchParams.get("learning") === "1");
-      return Response.json(data, { headers: { "Cache-Control": "no-store" } });
+      return Response.json(data, { headers });
     } catch (error) {
-      return Response.json({ error: error instanceof Error ? error.message : "D1 vocabulary is unavailable." }, { status: 422 });
+      return Response.json({ error: error instanceof Error ? error.message : "D1 vocabulary is unavailable." }, { status: 422, headers });
     }
   },
 };

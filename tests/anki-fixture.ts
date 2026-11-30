@@ -74,12 +74,19 @@ export async function syntheticPackage(dir: string, version: 1 | 2 | 3) {
         INSERT INTO config VALUES ('fsrs', x'74727565'), ('curDeck', x'34');
         CREATE TABLE notetypes (id INTEGER PRIMARY KEY, name TEXT, config BLOB);
         INSERT INTO notetypes VALUES (8, 'Study', x'');
-        CREATE TABLE fields (ntid INTEGER, ord INTEGER, name TEXT, config BLOB);
-        CREATE TABLE templates (ntid INTEGER, ord INTEGER, name TEXT, config BLOB);
+        CREATE TABLE fields (ntid INTEGER, ord INTEGER, name TEXT COLLATE NOCASE, config BLOB, PRIMARY KEY (ntid, ord)) WITHOUT ROWID;
+        CREATE UNIQUE INDEX idx_fields_name_ntid ON fields (name, ntid);
+        CREATE TABLE templates (ntid INTEGER, ord INTEGER, name TEXT COLLATE NOCASE, config BLOB, PRIMARY KEY (ntid, ord)) WITHOUT ROWID;
+        CREATE UNIQUE INDEX idx_templates_name_ntid ON templates (name, ntid);
         INSERT INTO templates VALUES (8, 0, 'Front', x'');
       `);
       const field = db.prepare("INSERT INTO fields VALUES (8, ?, ?, x'')");
       fields.forEach((name, i) => field.run(i, name));
+      db.enableDefensive(false);
+      db.exec(`PRAGMA writable_schema = ON;
+        UPDATE sqlite_schema SET sql = replace(sql, 'COLLATE NOCASE', 'COLLATE unicase')
+          WHERE name IN ('fields', 'templates');
+        PRAGMA writable_schema = OFF;`);
     } else {
       const decks = [{ id: 1, name: "Core 2000", conf: 7 }, { id: 2, name: "Core 2000::Sub", conf: 7 },
         { id: 3, name: "Filtered", dyn: 1 }, { id: 4, name: "Unrelated", conf: 9 }];

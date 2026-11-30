@@ -6,11 +6,30 @@ import { getPlatformProxy } from "wrangler";
 import { readAnkiPackage } from "../scripts/anki-package.ts";
 import { rollbackSnapshot, storeSnapshot } from "../scripts/store-snapshot.ts";
 import { loadAnkiVocabulary } from "../src/adapters/anki.ts";
-import { loadD1Vocabulary } from "../src/adapters/d1.ts";
+import { loadD1Vocabulary, loadRemoteD1Vocabulary } from "../src/adapters/d1.ts";
 import { localStudy, type D1 } from "../src/cloud/database.ts";
 import worker, { readDrillVocabulary } from "../src/cloud/worker.ts";
 
 import { fields, mainValues, reviewId, syntheticPackage } from "./anki-fixture.ts";
+
+test("production Worker denies missing credentials and keeps its vocabulary endpoint read-only", async () => {
+  const token = "A".repeat(43);
+  let reads = 0;
+  const env = {
+    VOCABULARY_ACCESS: "private", PI_D1_TOKEN: token,
+    DB: { prepare() { reads++; throw new Error("test database reached"); } },
+  } as unknown as Parameters<typeof worker.fetch>[1];
+  const url = "https://language-drill.example/vocabulary";
+  const headers = { Authorization: "Bearer " + token };
+  assert.equal((await worker.fetch(new Request(url), env)).status, 401);
+  assert.equal((await worker.fetch(new Request(url, { headers }), { ...env, PI_D1_TOKEN: undefined })).status, 401);
+  assert.equal((await worker.fetch(new Request(url, { headers: { Authorization: "Bearer " + "B".repeat(43) } }), env)).status, 401);
+  assert.equal((await worker.fetch(new Request("http://127.0.0.1/vocabulary", { headers }), env)).status, 401);
+  assert.equal((await worker.fetch(new Request(url, { headers, method: "POST" }), env)).status, 404);
+  assert.equal(reads, 0);
+  assert.equal((await worker.fetch(new Request(url, { headers }), env)).status, 422);
+  assert.equal(reads, 1);
+});
 
 test("Anki package import, isolated snapshot retention, and Worker vocabulary parity", async t => {
   const dir = await mkdtemp(join(process.cwd(), "anki-test-"));
@@ -39,7 +58,11 @@ test("Anki package import, isolated snapshot retention, and Worker vocabulary pa
     if (version !== 3) continue;
     t.mock.method(globalThis, "fetch", async (input, options) => {
       const url = new URL(String(input));
-      if (url.port === "8787") return worker.fetch(new Request(url), { DB: db });
+      if (url.port === "8787") return worker.fetch(new Request(url), { DB: db, VOCABULARY_ACCESS: "loopback" });
+      if (url.hostname === "language-drill.example") {
+        assert.equal(options.redirect, "error");
+        return worker.fetch(new Request(url, options), { DB: db, VOCABULARY_ACCESS: "private", PI_D1_TOKEN: "A".repeat(43) });
+      }
       assert.equal(url.port, "8765");
       const { action, params } = JSON.parse(options.body);
       const result = action === "findCards" ? (params.query.includes(" OR ") ? [1, 2] : [1])
@@ -53,6 +76,18 @@ test("Anki package import, isolated snapshot retention, and Worker vocabulary pa
       const live = await loadAnkiVocabulary(undefined, recent);
       assert.deepEqual(JSON.parse(JSON.stringify(live)), imported);
       if (recent) assert.equal(imported.entries[0].reviewedAt, reviewId);
+    }
+    const previousUrl = process.env.LANGUAGE_DRILL_D1_URL;
+    const previousToken = process.env.LANGUAGE_DRILL_D1_TOKEN;
+    try {
+      process.env.LANGUAGE_DRILL_D1_URL = "https://language-drill.example";
+      process.env.LANGUAGE_DRILL_D1_TOKEN = "A".repeat(43);
+      assert.deepEqual(await loadRemoteD1Vocabulary(undefined, true), await loadD1Vocabulary(undefined, true));
+    } finally {
+      if (previousUrl === undefined) delete process.env.LANGUAGE_DRILL_D1_URL;
+      else process.env.LANGUAGE_DRILL_D1_URL = previousUrl;
+      if (previousToken === undefined) delete process.env.LANGUAGE_DRILL_D1_TOKEN;
+      else process.env.LANGUAGE_DRILL_D1_TOKEN = previousToken;
     }
 
     const withoutHistory = { ...parsed, metadata: { ...parsed.metadata, reviewCount: 0 } };

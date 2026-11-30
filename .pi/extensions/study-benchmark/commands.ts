@@ -1,12 +1,13 @@
 import { levels, type Difficulty } from "../../../src/core/grammar.ts";
 
-type StudyOptions = { count: number; difficulty?: Difficulty; recent: boolean; source?: "anki" | "d1" };
+const sources = ["anki", "d1", "d1-remote"] as const;
+type StudyOptions = { count: number; difficulty?: Difficulty; recent: boolean; source?: typeof sources[number] };
 
 export function studyCommand(args: string): StudyOptions | undefined {
   if (!args.trim()) return undefined;
   const [command, ...tokens] = args.trim().split(/\s+/);
   const options: StudyOptions = { count: 10, recent: false };
-  const invalid = () => new Error("Usage: /study drilling [--q <positive integer>] [--difficulty easy|medium|hard] [--recent] [--source anki|d1]");
+  const invalid = () => new Error("Usage: /study drilling [--q <positive integer>] [--difficulty easy|medium|hard] [--recent] [--source anki|d1|d1-remote]");
   if (command !== "drilling") throw invalid();
   const seen = new Set<string>();
   while (tokens.length) {
@@ -15,8 +16,9 @@ export function studyCommand(args: string): StudyOptions | undefined {
     seen.add(flag);
     if (flag === "--recent") options.recent = true;
     else if (flag === "--source") {
-      const value = tokens.shift();
-      if (value !== "anki" && value !== "d1") throw invalid();
+      const value = sources.find(source => source === tokens[0]);
+      if (!value) throw invalid();
+      tokens.shift();
       options.source = value;
     }
     else if (flag === "--difficulty") {
@@ -41,7 +43,7 @@ export function studyCompletions(prefix: string) {
   const prior = base.trim().split(/\s+/);
   const last = prior.at(-1);
   const options = !base ? ["drilling"] : prior[0] !== "drilling" ? []
-    : last === "--difficulty" ? levels : last === "--q" ? ["10"] : last === "--source" ? ["anki", "d1"]
+    : last === "--difficulty" ? levels : last === "--q" ? ["10"] : last === "--source" ? sources
     : ["--q", "--difficulty", "--recent", "--source", "--debug"].filter(option => !prior.includes(option));
   const matches = options.filter(option => option.startsWith(fragment)).map(option => ({ value: base + option, label: option }));
   return matches.length ? matches : null;

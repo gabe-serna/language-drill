@@ -18,7 +18,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { formDistribution, buildVocabularyGate, finalizeExpansion, generateTrial, translateBatch, validateBatch } from "../../../src/core/generation.ts";
 import { indexKnownExamples, mergeVocabulary, selectPracticeVocabulary } from "../../../src/core/vocabulary.ts";
 import { loadAnkiVocabulary } from "../../../src/adapters/anki.ts";
-import { loadD1Vocabulary } from "../../../src/adapters/d1.ts";
+import { loadD1Vocabulary, loadRemoteD1Vocabulary } from "../../../src/adapters/d1.ts";
 import { translationCases, validatorCases } from "./validator-cases.ts";
 
 import { runQuestions, summary } from "../../../src/core/session.ts";
@@ -79,7 +79,7 @@ export default function (pi: ExtensionAPI) {
       try {
         const catalog = loadGrammar(join(root, "data", "grammar.json"));
         let options = studyCommand(tokens.filter(token => token !== "--debug").join(" "));
-        const loadVocabulary = options?.source === "d1" ? loadD1Vocabulary : loadAnkiVocabulary;
+        const loadVocabulary = { anki: loadAnkiVocabulary, d1: loadD1Vocabulary, "d1-remote": loadRemoteD1Vocabulary }[options?.source ?? "anki"];
         const { entries, menu } = await prepare("Loading study vocabulary", async () => {
           const [anki, foundational] = await Promise.all([loadVocabulary(signal, options?.recent), readFoundationalVocabulary(foundationalPath)]);
           const entries = mergeVocabulary(anki.entries, foundational);

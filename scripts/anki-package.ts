@@ -117,6 +117,17 @@ export async function readAnkiPackage(path: string, selectedNames: string[]) {
   try {
     const file = join(temp, "collection.sqlite");
     const info = await extractDatabase(path, file);
+    if (info.version === 3) {
+      // Node's SQLite cannot register Anki's unicase collation. The queries below
+      // filter or sort by numeric IDs only. Adjust schema declarations on the
+      // disposable copy so SQLite can prepare them. The export is read-only.
+      using scratch = new DatabaseSync(file, { allowExtension: false });
+      scratch.enableDefensive(false);
+      scratch.exec("PRAGMA trusted_schema = OFF; PRAGMA writable_schema = ON");
+      scratch.prepare(`UPDATE sqlite_schema SET sql = replace(sql, 'COLLATE unicase', 'COLLATE NOCASE')
+        WHERE instr(sql, 'COLLATE unicase') > 0`).run();
+      scratch.exec("PRAGMA writable_schema = OFF");
+    }
     using db = new DatabaseSync(file, { readOnly: true, defensive: true, allowExtension: false });
     db.exec("PRAGMA trusted_schema = OFF");
     function rows(sql: string, ...params: string[]): Iterable<Row> {

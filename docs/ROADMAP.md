@@ -7,5 +7,6 @@
 - [x] **3. Grammar and difficulty.** Editable inventory and easy/medium/hard structural and grammatical difficulty independent of vocabulary familiarity. Configurable question mix defaults to 50/30/20. Prefer recently reviewed Anki words equally across card maturities. Proposed grammar additions await review before activation.
 - [x] **4. Learning assistance.** Grammar-preserving cloze hints, explicit interactive vocabulary confirmation, approved foundational vocabulary updates, and session performance summaries.
 - [x] **Local D1 vocabulary source.** Import selected Anki decks with scheduling and review data, retain two successful snapshots, and select D1 or AnkiConnect from Pi.
-- [ ] **Cloud pilot.** Validate the production database binding and restore procedure before migrating approved user data. Add a trusted identity boundary before serving shared user operations.
+- [x] **Single-owner cloud pilot.** Bind production D1, record a recovery bookmark, import approved Anki data, and serve authenticated vocabulary reads to Pi.
+- [ ] **Shared cloud access.** Add per-user authentication and authorize each operation against its study source before serving multiple users.
 - [ ] **5. Persistent learning intelligence (post-MVP).** Study history, vocabulary and grammar proficiency, response times, adaptive difficulty, and targeted drilling.

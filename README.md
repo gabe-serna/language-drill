@@ -5,7 +5,7 @@ Language Drill is an Anki companion for practicing Japanese sentence production.
 ## Setup on Windows
 
 1. Install Pi and configure a model available in Pi. Use Node.js 26 for the test commands below.
-2. For study sessions and full benchmarks, open Anki with AnkiConnect running and a compatible Core 2000 deck. See the [architecture](docs/ARCHITECTURE.md) for the required fields and card eligibility.
+2. For the default AnkiConnect study source and full benchmarks, open Anki with AnkiConnect running and a compatible Core 2000 deck. See the [architecture](docs/ARCHITECTURE.md) for the required fields and card eligibility.
 3. From the project root in PowerShell, create the local Python environment and launch Pi.
 
 ```powershell
@@ -21,7 +21,7 @@ Use `/model` in Pi to select the model for the run.
 | Pi command | Purpose |
 | --- | --- |
 | `/study` | Load vocabulary and open the study menu. |
-| `/study drilling [--q N] [--difficulty easy\|medium\|hard] [--recent] [--source anki\|d1]` | Start directly with N questions (default 10). |
+| `/study drilling [--q N] [--difficulty easy\|medium\|hard] [--recent] [--source anki\|d1\|d1-remote]` | Start directly with N questions (default 10). |
 | `/study-benchmark` | Run three exercise-generation trials with Anki and Sudachi. |
 | `/study-benchmark translator` | Audit the model's translations of fixed Japanese sentences. |
 | `/study-benchmark validator` | Compare the reviewer's decisions against labeled pairs. |
@@ -42,6 +42,25 @@ npm.cmd run d1:dev
 In Pi, run `/study drilling --source d1 --q 2`. Add `--recent` for recency weighting. The Pi model, Sudachi, and optional VOICEVOX setup still apply. `--source anki` selects AnkiConnect explicitly. The menu, benchmarks, and drills without a source flag use AnkiConnect.
 
 Run `npm.cmd run d1:import -- --rollback` to swap the active and previous local snapshots. Keep your original media-inclusive export for a future media migration. Local D1 data lives under `.wrangler/state`.
+
+## Drill from production D1
+
+On Windows, the production launcher reads the deployed Worker origin from `.wrangler/pi-d1-url.txt` and its Windows-user-encrypted access token from `.wrangler/pi-d1-token.dpapi`. These files are local installation state. Launch a new Pi process from the project root.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-RemoteStudy.ps1
+```
+
+In Pi, run `/study drilling --source d1-remote --q 2`. This uses the production HTTPS Worker. Anki Desktop and local Wrangler can be closed. Supply `LANGUAGE_DRILL_D1_URL` and `LANGUAGE_DRILL_D1_TOKEN` securely in Pi's process environment for manual setup.
+
+To prepare a refresh, export the collection from AnkiMobile or Anki Desktop with scheduling included. Select `Core 2000` and its subdecks at import time. Inspect the export locally, then run the production command only when you intend to send those selected records to Cloudflare. The operator needs a Wrangler login or D1 edit API token. The Pi access token permits vocabulary reads.
+
+```powershell
+npm.cmd run d1:import -- --inspect "C:\path\collection.colpkg" "Core 2000"
+npm.cmd run d1:import -- --production "C:\path\collection.colpkg" "Core 2000"
+```
+
+Check that inspection reports scheduling evidence and the expected review count before import. A successful import prints `published`. Run `npm.cmd run d1:import -- --production --rollback` to swap the two production snapshots. For schema changes, check the production migration list and record a D1 Time Travel bookmark before running `npx wrangler d1 migrations apply language-drill --env production --remote`.
 
 For grading diagnostics run `/study drilling --q 2 --debug`. On exit the debug editor shows grading and breakdown prompts, raw visible responses, stop reasons, output budgets and errors.
 
