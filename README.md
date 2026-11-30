@@ -102,3 +102,4 @@ Run `/reload` and start a drill. Check that the question and retry screens stay 
 ## Web dashboard
 
 From the repository root, install dependencies with `npm.cmd ci` and start Vite with `npm.cmd run dev`. Open the local URL printed by Vite (usually `http://localhost:5173`). Edits to the React components and styles under `web/src` appear with hot reloading. The dashboard uses static sample content and runs independently of Pi and Cloudflare. Use `npm.cmd run build` to type-check and build the frontend into `web/dist`.
+Open Study or Continue Studying to preview five sentence drills. Submit displays preset feedback for the entered text. Reveal Answer shows the reference, Breakdown explains its phrases, and Continue advances through the examples. Finish opens a summary of all five prompts, their reference answers, and whether each was submitted or revealed. Audio controls are visual placeholders.

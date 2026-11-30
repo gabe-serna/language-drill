@@ -16,4 +16,5 @@
 ### Web Application Migration
 
 - [x] ~~Initialize the React frontend and implement the responsive dashboard with placeholder data.~~
+- [x] ~~Build the sentence drilling UI with animated card transitions, a responsive breakdown panel, and five development fixtures.~~
 - [ ] Implement application functionality, integrate the existing study engine, connect the frontend to the Cloudflare backend and database, and add per-user authentication.

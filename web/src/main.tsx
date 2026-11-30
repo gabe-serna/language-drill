@@ -1,4 +1,6 @@
-﻿import { createRoot } from "react-dom/client";
+import { useSyncExternalStore } from "react";
+import { Drill } from "./Drill";
+import { createRoot } from "react-dom/client";
 import { House, Layers, PanelsTopLeft, ChartNoAxesColumnIncreasing, Settings, CircleUserRound, MessageSquare, ChevronRight, Clock3, Play } from "lucide-react";
 import deckImage from "../../assets/deck.png";
 import "./styles.css";
@@ -14,16 +16,16 @@ const shortcuts = [
 ];
 const activity = [["Studied 50 cards", "Today"], ["Studied 32 cards", "Yesterday"], ["Added 12 new words", "Jan 14"]];
 
-function Header() {
+function Header({ study }: { study: boolean }) {
   return <header><div className="brand"><span lang="ja">学</span>Language Drill</div>
     <nav aria-label="Main">{navigation.map(({name, icon: Icon}, i) =>
-      <button key={name} aria-current={i === 0 ? "page" : undefined} aria-disabled={i !== 0}><Icon/>{name}</button>)}</nav>
+      <button key={name} aria-current={i === Number(study) ? "page" : undefined} disabled={i > 1} onClick={() => { location.hash = i === 1 ? "study" : ""; }}><Icon/>{name}</button>)}</nav>
     <div className="account"><button aria-disabled="true" aria-label="Settings"><Settings/></button><button aria-disabled="true" aria-label="Profile"><CircleUserRound/></button></div>
   </header>;
 }
 
 function StudyCards() {
-  return <><button className="continue surface" aria-disabled="true"><span className="cards" aria-hidden="true"><i/></span>
+  return <><button className="continue surface" onClick={() => { location.hash = "study"; }}><span className="cards" aria-hidden="true"><i/></span>
     <span><strong>Continue Studying</strong><small>Core 2000　·　45 Reviews</small></span><span className="play"><Play fill="currentColor"/></span></button>
     <div className="shortcuts">{shortcuts.map(({title, description, icon: Icon}) =>
       <button className="shortcut surface" aria-disabled="true" key={title}><Icon size={36}/><strong>{title}</strong><small>{description}</small><ChevronRight className="arrow"/></button>)}</div></>;
@@ -41,9 +43,19 @@ function Overview() {
 }
 
 function Dashboard() {
-  return <><Header/><main><div className="primary"><div className="welcome"><h1 lang="ja">おかえりなさい</h1><p>Welcome back.</p></div>
+  return <><main><div className="primary"><div className="welcome"><h1 lang="ja">おかえりなさい</h1><p>Welcome back.</p></div>
     <StudyCards/><RecentActivity/></div><Overview/></main></>;
 }
 
-createRoot(document.getElementById("root")!).render(<Dashboard/>);
+function subscribe(callback: () => void) {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+}
+
+function App() {
+  const study = useSyncExternalStore(subscribe, () => location.hash === "#study");
+  return <div className={study ? "study-screen" : undefined}><Header study={study}/>{study ? <Drill/> : <Dashboard/>}</div>;
+}
+
+createRoot(document.getElementById("root")!).render(<App/>);
 
