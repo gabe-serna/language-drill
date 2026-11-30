@@ -1,0 +1,13 @@
+{
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  },
+  "dependencies": {
+    "yauzl": "^3.4.0"
+  },
+  "scripts": {
+    "d1:migrate": "wrangler d1 migrations apply language-drill --local",
+    "d1:dev": "wrangler dev --local",
+    "d1:import": "node scripts/import-anki.ts"
+  }
+}

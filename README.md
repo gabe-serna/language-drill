@@ -21,12 +21,27 @@ Use `/model` in Pi to select the model for the run.
 | Pi command | Purpose |
 | --- | --- |
 | `/study` | Load vocabulary and open the study menu. |
-| `/study drilling [--q N] [--difficulty easy\|medium\|hard] [--recent]` | Start directly with N questions (default 10). |
+| `/study drilling [--q N] [--difficulty easy\|medium\|hard] [--recent] [--source anki\|d1]` | Start directly with N questions (default 10). |
 | `/study-benchmark` | Run three exercise-generation trials with Anki and Sudachi. |
 | `/study-benchmark translator` | Audit the model's translations of fixed Japanese sentences. |
 | `/study-benchmark validator` | Compare the reviewer's decisions against labeled pairs. |
 
 The focused modes can run with Anki closed. Append `--debug` to any mode to inspect full inference inputs and raw model responses in the results editor. Press Escape to close the report. Use `/reload` after changing extension code in an existing Pi session.
+
+## Drill from a local D1 snapshot
+
+From the project root, install the Node dependencies, apply the local migration, and import a scheduling-inclusive Anki export. A selected parent includes its subdecks. Include `Core 2000` or one of its subdecks for drills.
+
+```powershell
+npm.cmd ci
+npm.cmd run d1:migrate
+npm.cmd run d1:import -- "C:\path\collection.colpkg" "Core 2000"
+npm.cmd run d1:dev
+```
+
+In Pi, run `/study drilling --source d1 --q 2`. Add `--recent` for recency weighting. The Pi model, Sudachi, and optional VOICEVOX setup still apply. `--source anki` selects AnkiConnect explicitly. The menu, benchmarks, and drills without a source flag use AnkiConnect.
+
+Run `npm.cmd run d1:import -- --rollback` to swap the active and previous local snapshots. Keep your original media-inclusive export for a future media migration. Local D1 data lives under `.wrangler/state`.
 
 For grading diagnostics run `/study drilling --q 2 --debug`. On exit the debug editor shows grading and breakdown prompts, raw visible responses, stop reasons, output budgets and errors.
 

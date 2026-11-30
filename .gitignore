@@ -1,5 +1,9 @@
 # Local dependencies and Python caches
 /.venv/
+/.wrangler/
+/.npm-cache/
+*.colpkg
+*.apkg
 node_modules/
 __pycache__/
 *.py[cod]
@@ -19,4 +23,6 @@ __pycache__/
 Thumbs.db
 .DS_Store
 
+# Project Files
 BACKLOG.md
+.dev.vars

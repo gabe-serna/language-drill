@@ -6,4 +6,6 @@
 - [x] **2.5. Reference audio.** Local VOICEVOX synthesis, session caching, automatic playback on reveal, and keyboard replay.
 - [x] **3. Grammar and difficulty.** Editable inventory and easy/medium/hard structural and grammatical difficulty independent of vocabulary familiarity. Configurable question mix defaults to 50/30/20. Prefer recently reviewed Anki words equally across card maturities. Proposed grammar additions await review before activation.
 - [x] **4. Learning assistance.** Grammar-preserving cloze hints, explicit interactive vocabulary confirmation, approved foundational vocabulary updates, and session performance summaries.
+- [x] **Local D1 vocabulary source.** Import selected Anki decks with scheduling and review data, retain two successful snapshots, and select D1 or AnkiConnect from Pi.
+- [ ] **Cloud pilot.** Validate the production database binding and restore procedure before migrating approved user data. Add a trusted identity boundary before serving shared user operations.
 - [ ] **5. Persistent learning intelligence (post-MVP).** Study history, vocabulary and grammar proficiency, response times, adaptive difficulty, and targeted drilling.
